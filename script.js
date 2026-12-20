@@ -6,13 +6,36 @@ if(document.getElementById('bookingModal')&&!sessionStorage.getItem('bookingDism
 function filterServices(){var input=document.getElementById('serviceSearch');if(!input)return;var q=input.value.toLowerCase();var n=0;
 document.querySelectorAll('.service-card').forEach(function(c){var show=(c.dataset.title||'').toLowerCase().includes(q);c.style.display=show?'':'none';if(show)n++});
 var nr=document.getElementById('noResults');if(nr)nr.hidden=n>0}
-function sendWA(lines){window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(lines.join('\n')),'_blank')}
+var SITE_EMAIL = "rakibul-2015113241@sculp.du.ac.bd";
+function formStatus(form,msg,kind){
+  var el=form.querySelector('.form-status');
+  if(!el){el=document.createElement('p');el.className='form-status';el.setAttribute('role','status');form.appendChild(el)}
+  el.textContent=msg;el.className='form-status '+(kind||'');return el}
+function submitMessage(form,payload,successText){
+  var btn=form.querySelector('button[type="submit"]');
+  var label=btn?btn.textContent:'';
+  if(btn){btn.disabled=true;btn.textContent='Sending...'}
+  formStatus(form,'','');
+  fetch('/api/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+  .then(function(r){return r.json().catch(function(){return{}}).then(function(j){
+    if(!r.ok)throw new Error(j.error||('Sending failed ('+r.status+')'));return j})})
+  .then(function(){form.reset();var c=document.getElementById('count');if(c)c.textContent='0/2000';
+    formStatus(form,successText,'success')})
+  .catch(function(err){formStatus(form,'Sorry, sending failed. '+(err.message||'')+' Please email me at '+SITE_EMAIL+'.','error')})
+  .finally(function(){if(btn){btn.disabled=false;btn.textContent=label}});
+  return false}
 function contactForm(e){e.preventDefault();var f=new FormData(e.target);
-sendWA(['Hi '+SITE_NAME+', I want to discuss a project.','','Name: '+f.get('name'),'Country: '+f.get('country'),'Phone: '+f.get('phone'),'Email: '+f.get('email'),'','Message:',f.get('message')]);return false}
+return submitMessage(e.target,{type:'contact',name:f.get('name'),country:f.get('country'),phone:f.get('phone'),
+  email:f.get('email'),message:f.get('message'),website:f.get('website')},
+  'Message sent. Thank you — I will reply soon.')}
 function applyForm(e){e.preventDefault();var f=new FormData(e.target);
-sendWA(['Hi '+SITE_NAME+', I want to apply.','','Name: '+f.get('name'),'Email: '+f.get('email'),'Phone: '+f.get('phone'),'Position: '+f.get('position'),'','Message / Portfolio:',f.get('message')]);return false}
-function statusForm(e){e.preventDefault();var f=new FormData(e.target);
-sendWA(['Hi '+SITE_NAME+', please check my application status.','','Email: '+f.get('email'),'Application ID: '+(f.get('appid')||'-')]);return false}
+return submitMessage(e.target,{type:'application',name:f.get('name'),email:f.get('email'),phone:f.get('phone'),
+  position:f.get('position'),message:f.get('message'),website:f.get('website')},
+  'Application sent. Thank you — I will reply soon.')}
+function statusForm(e){e.preventDefault();var f=new FormData(e.target);var appid=f.get('appid')||'';
+return submitMessage(e.target,{type:'status',email:f.get('email'),appid:appid,
+  message:appid?('Application ID: '+appid):'Please check my application status.',website:f.get('website')},
+  'Request sent. Thank you — I will reply soon.')}
 /* ---- dynamic content ---- */
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function getPath(obj,path){return path.split('.').reduce(function(o,k){return o==null?undefined:o[k]},obj)}
@@ -24,6 +47,7 @@ function applyContent(c){
   if(!c||typeof c!=='object')return;
   var site=c.site||{};
   if(site.whatsapp)WA=String(site.whatsapp).replace(/[^0-9]/g,'');
+  if(site.email)SITE_EMAIL=site.email;
   if(site.name){SITE_NAME=site.name;document.querySelectorAll('.logo').forEach(function(el){el.textContent=site.name.charAt(0).toUpperCase()})}
   document.querySelectorAll('[data-bind]').forEach(function(el){var v=getPath(c,el.getAttribute('data-bind'));if(v!=null&&v!=='')el.textContent=v});
   document.querySelectorAll('[data-link]').forEach(function(a){var kind=a.getAttribute('data-link');

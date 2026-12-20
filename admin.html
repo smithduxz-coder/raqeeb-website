@@ -24,6 +24,14 @@ input,textarea,select{width:100%;padding:12px;border:2px solid #cfe5d8;border-ra
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0;align-items:center}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#064e2b;color:#fff;padding:14px 24px;border-radius:999px;font-weight:700;display:none;z-index:99;max-width:92vw;text-align:center}
 #toast.err{background:#b3261e}.dirty{color:#b3261e;font-weight:800}
+.badge{background:#b3261e;color:#fff;border-radius:999px;padding:1px 9px;font-size:13px;margin-left:6px}
+.msg{border:2px solid #e2efe7;border-radius:16px;padding:18px;margin-bottom:14px}
+.msg.unread{border-color:#064e2b;background:#f2faf4}
+.msg-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.type-badge{background:#064e2b;color:#ffd84d;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:800}
+.type-badge.application{background:#7a4b00}.type-badge.status{background:#33526b}
+.msg-meta{color:#42635a;font-size:14px;margin:2px 0}.msg-body{white-space:pre-wrap;margin:10px 0}
+.msg-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.msg-actions a.btn{text-decoration:none}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.tabs{flex-direction:row;flex-wrap:wrap;position:static}.tabs button{flex:1 1 30%}}
 </style></head><body>
 <header><span class="logo">R</span><h1>Admin Settings</h1><a href="index.html">← View site</a></header>
@@ -38,19 +46,21 @@ input,textarea,select{width:100%;padding:12px;border:2px solid #cfe5d8;border-ra
 <main id="app"><div class="layout">
 <nav class="tabs" id="tabs"></nav>
 <section class="panel"><h2 id="panelTitle"></h2><div id="panelBody"></div>
-<div class="toolbar">
+<div class="toolbar" id="contentToolbar">
 <button class="btn" id="saveBtn">Save &amp; Publish</button>
 <button class="btn ghost" id="exportBtn">Export JSON</button>
 <label class="btn ghost" style="cursor:pointer">Import JSON<input id="importFile" type="file" accept="application/json" hidden></label>
 <button class="btn ghost" id="resetBtn">Reset to Default</button>
 <button class="btn ghost" id="logoutBtn">Log Out</button>
 <span id="dirty" class="dirty"></span></div>
-<p class="hint">Save &amp; Publish updates the live website instantly. Export keeps a backup copy of all content.</p>
+<p class="hint" id="toolbarHint">Save &amp; Publish updates the live website instantly. Export keeps a backup copy of all content.</p>
 </section></div></main>
 <div id="toast"></div>
 <script>
 var state=null, activeTab="general", password=sessionStorage.getItem("raqeebAdminPassword")||"";
+var messages=[], messagesLoaded=false, messagesError="";
 var TABS=[
+ {id:"messages",label:"Messages"},
  {id:"general",label:"General & Contact",fields:[
   ["site.name","Business / site name"],["site.tagline","Tagline (under logo)"],
   ["site.phoneDisplay","Phone (display)"],["site.phoneIntl","Phone (international, e.g. +8801...)"],
@@ -88,13 +98,62 @@ function fieldHtml(path,label,type,value){
   var preview=(path.endsWith(".image")&&value)?'<img class="preview" src="'+esc(value)+'" alt="">':"";
   return '<div class="field"><label>'+esc(label)+"</label>"+input+preview+"</div>";
 }
+function unreadCount(){return messages.filter(function(m){return !m.read}).length}
 function renderTabs(){
   $("tabs").innerHTML=TABS.map(function(t){
-    return '<button data-tab="'+t.id+'" class="'+(t.id===activeTab?"on":"")+'">'+esc(t.label)+"</button>"}).join("");
+    var badge=(t.id==="messages"&&unreadCount()>0)?'<span class="badge">'+unreadCount()+"</span>":"";
+    return '<button data-tab="'+t.id+'" class="'+(t.id===activeTab?"on":"")+'">'+esc(t.label)+badge+"</button>"}).join("");
+}
+function typeLabel(t){return t==="application"?"Application":t==="status"?"Status":"Contact"}
+function msgDate(m){var d=new Date(m.createdAt||"");return isNaN(d)?esc(m.createdAt||""):d.toLocaleString()}
+function renderMessages(){
+  var unread=unreadCount();
+  var html='<div class="toolbar" style="margin-top:0"><button class="btn ghost small" id="refreshMsgs">↻ Refresh</button>'+
+    '<span class="hint">'+messages.length+" message(s)"+(unread?" · "+unread+" unread":"")+"</span></div>";
+  if(messagesError)html+='<p class="hint" style="color:#b3261e">❌ '+esc(messagesError)+"</p>";
+  else if(!messagesLoaded)html+='<p class="hint">Loading messages...</p>';
+  else if(!messages.length)html+='<p class="hint">No messages yet. Contact, application and status submissions will appear here.</p>';
+  messages.forEach(function(m){
+    var pn=encodeURIComponent(m.pathname||"");
+    var meta=[];
+    if(m.email)meta.push('✉ <a href="mailto:'+esc(m.email)+'">'+esc(m.email)+"</a>");
+    if(m.phone)meta.push('☎ <a href="tel:'+esc(m.phone)+'">'+esc(m.phone)+"</a>");
+    if(m.country)meta.push("⌖ "+esc(m.country));
+    if(m.position)meta.push("Position: "+esc(m.position));
+    if(m.appid)meta.push("Application ID: "+esc(m.appid));
+    var subject=encodeURIComponent("Re: your "+typeLabel(m.type).toLowerCase()+" message to RAQEEB");
+    html+='<article class="msg'+(m.read?"":" unread")+'"><div class="msg-head">'+
+      '<span class="type-badge '+esc(m.type||"contact")+'">'+typeLabel(m.type)+"</span>"+
+      "<strong>"+esc(m.name||"(no name)")+"</strong>"+
+      (m.read?"":'<span class="badge">new</span>')+
+      '<span class="hint">'+msgDate(m)+"</span></div>"+
+      (meta.length?'<p class="msg-meta">'+meta.join(" · ")+"</p>":"")+
+      '<p class="msg-body">'+esc(m.message||"")+"</p>"+
+      '<div class="msg-actions">'+
+      '<button class="btn ghost small" data-msg-action="toggle" data-pathname="'+pn+'">'+(m.read?"Mark unread":"Mark read")+"</button>"+
+      (m.email?'<a class="btn ghost small" href="mailto:'+esc(m.email)+"?subject="+subject+'">Reply by email</a>':"")+
+      '<button class="btn danger small" data-msg-action="delete" data-pathname="'+pn+'">Delete</button>'+
+      "</div></article>";
+  });
+  $("panelBody").innerHTML=html;
+  var rb=$("refreshMsgs");if(rb)rb.onclick=function(){loadMessages()};
+}
+function loadMessages(){
+  return fetch("/api/messages",{headers:{"x-admin-password":password},cache:"no-store"})
+  .then(function(r){return r.json().catch(function(){return{}}).then(function(j){
+    if(!r.ok)throw new Error(j.error||("Could not load messages ("+r.status+")"));return j})})
+  .then(function(j){messages=Array.isArray(j.messages)?j.messages:[];messagesLoaded=true;messagesError="";
+    renderTabs();if(activeTab==="messages")renderPanel()})
+  .catch(function(err){messagesLoaded=true;messagesError=err.message;renderTabs();
+    if(activeTab==="messages")renderPanel()});
 }
 function renderPanel(){
   var tab=TABS.find(function(t){return t.id===activeTab});
   $("panelTitle").textContent=tab.label;
+  var isMsg=tab.id==="messages";
+  $("contentToolbar").style.display=isMsg?"none":"";
+  $("toolbarHint").style.display=isMsg?"none":"";
+  if(isMsg){renderMessages();return}
   var html="";
   if(tab.note)html+='<p class="hint">'+esc(tab.note)+"</p>";
   (tab.fields||[]).forEach(function(f){html+=fieldHtml(f[0],f[1],f[2],getPath(state,f[0]))});
@@ -124,6 +183,26 @@ $("panelBody").addEventListener("input",function(e){
   if(p.endsWith(".image")){var img=e.target.parentElement.querySelector(".preview");
     if(img)img.src=e.target.value;else if(e.target.value)renderPanel()}
 });
+$("panelBody").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-msg-action]"):null;if(!b)return;
+  var pathname=decodeURIComponent(b.dataset.pathname||"");
+  var msg=messages.find(function(m){return m.pathname===pathname});
+  if(b.dataset.msgAction==="delete"){
+    if(!confirm("Delete this message permanently?"))return;
+    fetch("/api/messages",{method:"DELETE",headers:{"Content-Type":"application/json","x-admin-password":password},
+      body:JSON.stringify({pathname:pathname})})
+    .then(function(r){if(!r.ok)throw new Error("Delete failed ("+r.status+")");
+      messages=messages.filter(function(m){return m.pathname!==pathname});
+      renderTabs();renderPanel();toast("Message deleted.")})
+    .catch(function(err){toast("❌ "+err.message,true)});
+  }else if(b.dataset.msgAction==="toggle"&&msg){
+    fetch("/api/messages",{method:"PATCH",headers:{"Content-Type":"application/json","x-admin-password":password},
+      body:JSON.stringify({pathname:pathname,read:!msg.read})})
+    .then(function(r){if(!r.ok)throw new Error("Update failed ("+r.status+")");
+      msg.read=!msg.read;renderTabs();renderPanel()})
+    .catch(function(err){toast("❌ "+err.message,true)});
+  }
+});
 $("tabs").addEventListener("click",function(e){
   var id=e.target.dataset&&e.target.dataset.tab;if(!id)return;activeTab=id;renderTabs();renderPanel()});
 function loadContent(){
@@ -132,7 +211,7 @@ function loadContent(){
 }
 function showApp(){
   loadContent().then(function(c){state=c;$("login").style.display="none";$("app").style.display="block";
-    renderTabs();renderPanel()})
+    renderTabs();renderPanel();loadMessages()})
   .catch(function(){toast("Could not load content.",true)});
 }
 function verify(pw){

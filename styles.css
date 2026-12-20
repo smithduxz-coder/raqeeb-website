@@ -32,6 +32,9 @@ details.card{margin:16px 0}summary{cursor:pointer;display:flex;justify-content:s
 .form{display:flex;flex-direction:column;gap:16px;margin-top:22px}.form label{font-weight:700;display:flex;flex-direction:column;gap:6px}
 .form input,.form select,.form textarea{padding:14px;border:2px solid #cfe5d8;border-radius:12px;font:inherit;font-weight:400;background:#fff}
 .count{text-align:right;color:#5b7a6e;margin:-8px 0 0}.form-note{color:#5b7a6e;margin:0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form-status{margin:0;font-weight:700}.form-status.success{color:#064e2b}.form-status.error{color:#b3261e}
+.btn[disabled]{opacity:.6;cursor:wait}
 .modal{display:none;position:fixed;inset:0;background:#0009;z-index:90;align-items:center;justify-content:center;padding:18px}.modal.open{display:flex}
 .modal-box{background:#fff;border-radius:22px;padding:28px;max-width:520px;width:100%}.modal-box h2{margin-top:0}.label{letter-spacing:2px;color:#5b7a6e;font-weight:800;font-size:12px}
 .modal-item{display:flex;justify-content:space-between;gap:12px;border:2px solid #e2efe7;border-radius:14px;padding:16px;margin:12px 0;text-decoration:none;color:#12312a}
