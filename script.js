@@ -69,7 +69,180 @@ function applyContent(c){
 }
 function loadContent(){
   fetch('/api/content',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
-  .then(applyContent)
-  .catch(function(){fetch('/content.json',{cache:'no-store'}).then(function(r){return r.json()}).then(applyContent).catch(function(){})});
+  .then(function(c){applyContent(c)})
+  .catch(function(){fetch('/content.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(c){applyContent(c)}).catch(function(){})});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadContent);else loadContent();
+
+/* ===== parallax / motion / interactivity layer ===== */
+(function(){
+  "use strict";
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var finePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+  document.documentElement.classList.add('js-anim');
+
+  /* --- injected chrome: progress bar, back-to-top, hero glow, marquee --- */
+  var progress = document.createElement('div');
+  progress.className = 'scroll-progress'; progress.setAttribute('aria-hidden','true');
+  progress.innerHTML = '<i></i>';
+  document.body.appendChild(progress);
+  var progressBar = progress.firstChild;
+
+  var toTop = document.createElement('button');
+  toTop.className = 'back-to-top'; toTop.type = 'button';
+  toTop.setAttribute('aria-label','Back to top'); toTop.textContent = '↑';
+  toTop.addEventListener('click', function(){ window.scrollTo({top:0, behavior: reduced ? 'auto' : 'smooth'}); });
+  document.body.appendChild(toTop);
+
+  var hero = document.querySelector('.hero');
+  var heroImg = hero ? hero.querySelector('img') : null;
+  var heroOverlay = hero ? hero.querySelector('.hero-overlay') : null;
+  if (heroImg) heroImg.setAttribute('data-parallax','0.25');
+  if (heroOverlay) heroOverlay.setAttribute('data-parallax','-0.06');
+  if (hero && finePointer && !reduced) {
+    var glow = document.createElement('div');
+    glow.className = 'hero-glow'; glow.setAttribute('aria-hidden','true');
+    hero.appendChild(glow);
+    hero.addEventListener('pointermove', function(e){
+      var r = hero.getBoundingClientRect();
+      hero.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+      hero.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+    }, {passive:true});
+  }
+  document.querySelectorAll('.banner').forEach(function(b){ b.setAttribute('data-parallax','0.08'); });
+
+  var marqueeTrack = null;
+  function buildMarquee(titles){
+    if (!hero || !titles || !titles.length) return;
+    var existing = document.querySelector('.marquee');
+    if (existing) existing.remove();
+    var wrap = document.createElement('div');
+    wrap.className = 'marquee'; wrap.setAttribute('aria-hidden','true');
+    marqueeTrack = document.createElement('div');
+    marqueeTrack.className = 'marquee-track';
+    var seq = titles.concat(titles); /* duplicated for seamless -50% loop */
+    marqueeTrack.innerHTML = seq.map(function(t){
+      var s = document.createElement('span'); s.textContent = t; return s.outerHTML;
+    }).join('');
+    wrap.appendChild(marqueeTrack);
+    hero.parentNode.insertBefore(wrap, hero.nextSibling);
+  }
+  buildMarquee(['Video Production','Ad Creative','Ads Setup','Campaign Management','Business Solutions','Social Content']);
+
+  /* --- scroll reveal --- */
+  var revealIO = null;
+  if ('IntersectionObserver' in window && !reduced) {
+    revealIO = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting) { en.target.classList.add('in'); revealIO.unobserve(en.target); }
+      });
+    }, {threshold: 0.12, rootMargin: '0px 0px -6% 0px'});
+  }
+  function initReveal(root){
+    var scope = root || document;
+    var els = scope.querySelectorAll(
+      '.card, .section-head, .section > h2, .section > .lead, .banner h1, .banner p, ' +
+      '.cta h2, .cta p, .notice, .chips div, .search');
+    els.forEach(function(el){
+      if (el.dataset.revealBound) return;
+      el.dataset.revealBound = '1';
+      el.classList.add('reveal');
+      var sibs = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
+      el.style.setProperty('--reveal-delay', Math.min(sibs, 5) * 80 + 'ms');
+      if (revealIO) revealIO.observe(el); else el.classList.add('in');
+    });
+    initTilt(scope);
+  }
+
+  /* --- card tilt (desktop, subtle) --- */
+  function initTilt(root){
+    if (!finePointer || reduced) return;
+    (root || document).querySelectorAll('.card:not(form):not(details)').forEach(function(card){
+      if (card.dataset.tiltBound) return;
+      card.dataset.tiltBound = '1';
+      card.addEventListener('pointermove', function(e){
+        var r = card.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width - 0.5;
+        var y = (e.clientY - r.top) / r.height - 0.5;
+        card.classList.add('tilting');
+        card.style.transform = 'perspective(900px) rotateX(' + (-y * 5).toFixed(2) + 'deg) rotateY(' +
+          (x * 5).toFixed(2) + 'deg) translateY(-6px)';
+      }, {passive:true});
+      card.addEventListener('pointerleave', function(){
+        card.classList.remove('tilting'); card.style.transform = '';
+      });
+    });
+  }
+
+  /* --- magnetic primary CTAs (desktop, subtle) --- */
+  if (finePointer && !reduced) {
+    document.querySelectorAll('.hero-cta .btn, .cta .btn').forEach(function(btn){
+      btn.classList.add('magnetic');
+      btn.addEventListener('pointermove', function(e){
+        var r = btn.getBoundingClientRect();
+        var x = e.clientX - r.left - r.width / 2;
+        var y = e.clientY - r.top - r.height / 2;
+        btn.style.transform = 'translate(' + (x * 0.18).toFixed(1) + 'px,' + (y * 0.28 - 3).toFixed(1) + 'px)';
+      }, {passive:true});
+      btn.addEventListener('pointerleave', function(){ btn.style.transform = ''; });
+    });
+  }
+
+  /* --- parallax + header + progress (rAF-throttled, passive) --- */
+  var header = document.querySelector('.site-header');
+  var ticking = false;
+  function onScrollFrame(){
+    ticking = false;
+    var y = window.scrollY || 0;
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - window.innerHeight;
+    progressBar.style.transform = 'scaleX(' + (max > 0 ? Math.min(y / max, 1) : 0) + ')';
+    if (header) header.classList.toggle('scrolled', y > 40);
+    toTop.classList.toggle('show', y > 600);
+    if (reduced) return;
+    var mobile = window.innerWidth < 700;
+    if (hero && y < hero.offsetHeight + 200) {
+      var f = mobile ? 0.12 : 0.25;
+      hero.style.setProperty('--hero-y', (y * f).toFixed(1) + 'px');
+      hero.style.setProperty('--hero-content-y', (y * -0.06).toFixed(1) + 'px');
+      hero.style.setProperty('--hero-opacity', Math.max(1 - y / (hero.offsetHeight * 1.15), 0).toFixed(3));
+    }
+    if (!mobile) {
+      document.querySelectorAll('.banner').forEach(function(b){
+        var r = b.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > window.innerHeight) return;
+        var off = (r.top + r.height / 2 - window.innerHeight / 2) * -0.08;
+        b.style.setProperty('--banner-y', off.toFixed(1) + 'px');
+      });
+      document.querySelectorAll('.card img').forEach(function(img){
+        if (!img.dataset.parallax) img.setAttribute('data-parallax','0.05');
+        var r = img.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > window.innerHeight) return;
+        var p = (r.top + r.height / 2 - window.innerHeight / 2) / window.innerHeight; /* -0.5..0.5 */
+        img.style.setProperty('--img-y', (p * -18).toFixed(1) + 'px');
+      });
+    }
+  }
+  function requestFrame(){
+    if (!ticking) { ticking = true; window.requestAnimationFrame(onScrollFrame); }
+  }
+  window.addEventListener('scroll', requestFrame, {passive:true});
+  window.addEventListener('resize', requestFrame, {passive:true});
+
+  /* --- hook dynamic re-render: reveal/tilt/marquee after applyContent --- */
+  if (typeof applyContent === 'function') {
+    var originalApply = applyContent;
+    applyContent = function(c){
+      originalApply(c);
+      if (c && Array.isArray(c.services) && c.services.length) {
+        buildMarquee(c.services.map(function(s){ return s.title; }).filter(Boolean));
+      }
+      initReveal(document);
+      requestFrame();
+    };
+  }
+
+  window.initReveal = initReveal;
+  initReveal(document);
+  requestFrame();
+})();
