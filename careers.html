@@ -1,26 +1,26 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Careers | RAQEEB</title><meta name="description" content="Collaborate with RAQEEB on video, design and advertising projects."><link rel="stylesheet" href="styles.css"></head>
-<body><header class="site-header"><a class="brand" href="index.html"><span class="logo">R</span><span>RAQEEB<small>Video · Ads · Business Solutions</small></span></a>
+<body><header class="site-header"><a class="brand" href="index.html"><span class="logo">R</span><span><span data-bind="site.name">RAQEEB</span><small data-bind="site.tagline">Video · Ads · Business Solutions</small></span></a>
 <nav class="desktop-nav"><a class="" href="index.html">Home</a><a class="" href="about.html">About Us</a><a class="" href="work.html">Work</a><a class="" href="services.html">Services</a><a class="active" href="careers.html">Careers</a><a class="" href="contact.html">Contact Us</a></nav><button class="menu-btn" aria-label="Open menu" onclick="toggleMenu()">☰</button></header>
 <div class="drawer" id="drawer"><button class="drawer-close" onclick="toggleMenu()" aria-label="Close menu">×</button><nav><a class="" href="index.html">Home</a><a class="" href="about.html">About Us</a><a class="" href="work.html">Work</a><a class="" href="services.html">Services</a><a class="active" href="careers.html">Careers</a><a class="" href="contact.html">Contact Us</a></nav>
 <div class="lang"><button class="on">EN</button><button>BN</button></div>
-<p>Dhaka, Bangladesh<br><a href="tel:+8801641989275">01641-989275</a></p></div><div class="scrim" id="scrim" onclick="toggleMenu()"></div><main><section class="banner"><h1>Careers</h1><p>Join me and help build marketing that works for growing businesses.</p></section><section class="section narrow">
+<p><span data-bind="site.location">Dhaka, Bangladesh</span><br><a data-link="tel" data-bind="site.phoneDisplay" href="tel:+8801641989275">01641-989275</a></p></div><div class="scrim" id="scrim" onclick="toggleMenu()"></div><main><section class="banner"><h1>Careers</h1><p>Join me and help build marketing that works for growing businesses.</p></section><section class="section narrow">
 <div class="notice">Already applied? <a href="application-status.html">Check your application status →</a></div>
-<p class="lead">I collaborate with editors, designers, media buyers and content creators on client projects. If you are good at what you do and easy to work with, introduce yourself.</p>
-<details class="card pad"><summary><strong>Freelance Video Editor</strong><span>Show details</span></summary>
+<p class="lead" data-bind="careers.intro">I collaborate with editors, designers, media buyers and content creators on client projects. If you are good at what you do and easy to work with, introduce yourself.</p>
+<div id="careersJobs"><details class="card pad"><summary><strong>Freelance Video Editor</strong><span>Show details</span></summary>
 <p>Edit short-form ads and reels: hooks, captions, pacing, sound design and multiple variations for testing. Send your portfolio and your per-video rate.</p></details>
 <details class="card pad"><summary><strong>Freelance Designer / Media Buyer</strong><span>Show details</span></summary>
-<p>Design ad visuals and landing page graphics, or help manage Meta/Google campaigns with clean structure and reporting.</p></details>
+<p>Design ad visuals and landing page graphics, or help manage Meta/Google campaigns with clean structure and reporting.</p></details></div>
 <form class="card pad form" onsubmit="return applyForm(event)"><h2>Apply</h2>
 <label>Full Name *<input required name="name" autocomplete="name"></label>
 <label>Email Address *<input required type="email" name="email" autocomplete="email"></label>
 <label>Phone Number<input name="phone" autocomplete="tel"></label>
-<label>Position<select name="position"><option>Freelance Video Editor</option><option>Freelance Designer</option><option>Media Buyer</option><option>Other</option></select></label>
+<label>Position<select name="position" id="positionSelect"><option>Freelance Video Editor</option><option>Freelance Designer</option><option>Media Buyer</option><option>Other</option></select></label>
 <label>Message / Portfolio Link<textarea name="message" rows="4"></textarea></label>
-<button class="btn" type="submit">Send Application</button><p class="form-note">Your application opens in WhatsApp, ready to send.</p></form></section></main><footer><div class="footer-grid"><div><a class="brand light" href="index.html"><span class="logo">R</span><span>RAQEEB</span></a>
+<button class="btn" type="submit">Send Application</button><p class="form-note">Your application opens in WhatsApp, ready to send.</p></form></section></main><footer><div class="footer-grid"><div><a class="brand light" href="index.html"><span class="logo">R</span><span data-bind="site.name">RAQEEB</span></a>
 <p>Video, ad creative and managed marketing solutions that help businesses grow with confidence.</p>
 <a class="pill light-pill" href="https://www.google.com/maps/search/?api=1&query=Dhaka+Bangladesh" target="_blank" rel="noopener">⌖ View on map</a></div>
 <div><h4>QUICK LINKS</h4><a href="index.html">Home</a><a href="about.html">About Us</a><a href="work.html">Work</a><a href="services.html">Services</a><a href="careers.html">Careers</a><a href="contact.html">Contact Us</a><a href="application-status.html">Application Status</a></div>
-<div><h4>CONTACT</h4><p>⌖ Dhaka, Bangladesh</p><p>☎ <a href="tel:+8801641989275">01641-989275</a></p><p>✉ <a href="mailto:rakibul-2015113241@sculp.du.ac.bd">rakibul-2015113241@sculp.du.ac.bd</a></p>
-<p><a href="https://wa.me/8801641989275" target="_blank" rel="noopener">Chat on WhatsApp →</a></p></div></div>
-<div class="copyright">© 2026 RAQEEB. All rights reserved.</div></footer><script src="script.js"></script></body></html>
+<div><h4>CONTACT</h4><p>⌖ <span data-bind="site.location">Dhaka, Bangladesh</span></p><p>☎ <a data-link="tel" data-bind="site.phoneDisplay" href="tel:+8801641989275">01641-989275</a></p><p>✉ <a data-link="mailto" data-bind="site.email" href="mailto:rakibul-2015113241@sculp.du.ac.bd">rakibul-2015113241@sculp.du.ac.bd</a></p>
+<p><a data-link="whatsapp" href="https://wa.me/8801641989275" target="_blank" rel="noopener">Chat on WhatsApp →</a></p></div></div>
+<div class="copyright">© 2026 <span data-bind="site.name">RAQEEB</span>. All rights reserved.</div></footer><script src="script.js"></script></body></html>

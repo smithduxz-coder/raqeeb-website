@@ -1,0 +1,137 @@
+{
+  "site": {
+    "name": "RAQEEB",
+    "tagline": "Video · Ads · Business Solutions",
+    "phoneDisplay": "01641-989275",
+    "phoneIntl": "+8801641989275",
+    "whatsapp": "8801641989275",
+    "email": "rakibul-2015113241@sculp.du.ac.bd",
+    "location": "Dhaka, Bangladesh"
+  },
+  "home": {
+    "eyebrow": "For brands that want to grow faster",
+    "headline": "Video & Ads That Grow Your Business",
+    "subheading": "I create video and ad creative for marketing, set up your ads, and manage complete business solutions — from Dhaka, for businesses everywhere.",
+    "workTitle": "Latest Work",
+    "workSub": "Recent projects, campaigns and creative systems.",
+    "servicesTitle": "What I Do",
+    "servicesSub": "Everything your marketing needs, under one roof.",
+    "processTitle": "How It Works",
+    "ctaTitle": "Ready to grow?",
+    "ctaText": "Tell me about your product and I will reply with next steps."
+  },
+  "about": {
+    "title": "About Us",
+    "sub": "Video, advertising and practical business solutions from Dhaka, Bangladesh.",
+    "sections": [
+      {
+        "icon": "🎬",
+        "title": "Who I Am",
+        "text": "I'm RAQEEB, a video and marketing creative based in Dhaka, Bangladesh. I help businesses turn attention into customers with video that stops the scroll, ad creative that earns the click, and campaigns that are set up and managed properly."
+      },
+      {
+        "icon": "📣",
+        "title": "What I Do",
+        "text": "I create video and ad creative for marketing, set up advertising campaigns, and manage complete business solutions — offers, funnels, landing pages, tracking and follow-up — so marketing becomes a system, not a guess."
+      },
+      {
+        "icon": "🤝",
+        "title": "How I Work",
+        "text": "Clear communication, fast turnaround and honest reporting. You always know what was made, what was spent, and what it produced."
+      }
+    ]
+  },
+  "services": [
+    {
+      "icon": "🎬",
+      "title": "Video Production",
+      "text": "Scroll-stopping product videos, reels, brand films and testimonial videos planned, shot and edited for social media."
+    },
+    {
+      "icon": "🎨",
+      "title": "Ad Creative",
+      "text": "Hooks, scripts, visuals and multiple creative variations designed to test fast and find what converts."
+    },
+    {
+      "icon": "📣",
+      "title": "Ads Setup",
+      "text": "Complete Meta and Google ads setup: accounts, pixels, audiences, campaigns and tracking done properly from day one."
+    },
+    {
+      "icon": "📈",
+      "title": "Campaign Management",
+      "text": "Ongoing optimisation, budget management, A/B testing and clear reporting so every taka works harder."
+    },
+    {
+      "icon": "🧭",
+      "title": "Business Solutions",
+      "text": "Practical marketing systems for small and growing businesses — offers, funnels, landing pages and follow-up."
+    },
+    {
+      "icon": "📱",
+      "title": "Social Content",
+      "text": "Consistent short-form content ideas and production that keep your brand visible every week."
+    }
+  ],
+  "posts": [
+    {
+      "image": "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=1200&q=80",
+      "category": "Video Production",
+      "date": "",
+      "title": "Product Video That Sells the Story",
+      "text": "A fast-paced product film built around one clear hook, strong close-ups and a direct call to action."
+    },
+    {
+      "image": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80",
+      "category": "Paid Ads",
+      "date": "",
+      "title": "Meta Ads Setup for a Growing Brand",
+      "text": "Pixel, audiences and campaign structure set up cleanly, then tested creative variations to find the winner."
+    },
+    {
+      "image": "https://images.unsplash.com/photo-1536240478700-b869070f9279?auto=format&fit=crop&w=1200&q=80",
+      "category": "Ad Creative",
+      "date": "",
+      "title": "Reels Creative, Edited for Retention",
+      "text": "Pattern-interrupt openings, captions, pacing and sound design made for vertical feeds."
+    },
+    {
+      "image": "https://images.unsplash.com/photo-1611926653458-09294b3142bf?auto=format&fit=crop&w=1200&q=80",
+      "category": "Social Media",
+      "date": "",
+      "title": "A Month of Content, Planned in a Day",
+      "text": "Content pillars, hooks and a posting calendar that turns random posting into a system."
+    },
+    {
+      "image": "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1200&q=80",
+      "category": "Business Solutions",
+      "date": "",
+      "title": "Marketing System for a Small Team",
+      "text": "Offer, landing page, WhatsApp follow-up and ad tracking connected into one simple funnel."
+    },
+    {
+      "image": "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=1200&q=80",
+      "category": "Campaign Management",
+      "date": "",
+      "title": "From Clicks to WhatsApp Conversations",
+      "text": "Click-to-WhatsApp campaigns with pre-filled messages so enquiries arrive ready to answer."
+    }
+  ],
+  "careers": {
+    "intro": "I collaborate with editors, designers, media buyers and content creators on client projects. If you are good at what you do and easy to work with, introduce yourself.",
+    "jobs": [
+      {
+        "title": "Freelance Video Editor",
+        "text": "Edit short-form ads and reels: hooks, captions, pacing, sound design and multiple variations for testing. Send your portfolio and your per-video rate."
+      },
+      {
+        "title": "Freelance Designer / Media Buyer",
+        "text": "Design ad visuals and landing page graphics, or help manage Meta/Google campaigns with clean structure and reporting."
+      }
+    ]
+  },
+  "contact": {
+    "title": "Contact Us",
+    "sub": "Tell me about your product, your goal, and your timeline."
+  }
+}

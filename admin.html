@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Admin Settings | RAQEEB</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#eef6f1;color:#12312a}
+header{background:#064e2b;color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{background:#fff;color:#064e2b;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:22px}
+header h1{font-size:20px;margin:0;flex:1}header a{color:#ffd84d;font-weight:700;text-decoration:none}
+.btn{background:#064e2b;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:800;cursor:pointer;font-size:15px}
+.btn.ghost{background:#fff;color:#064e2b;border:2px solid #064e2b}.btn.danger{background:#b3261e}.btn.small{padding:8px 16px;font-size:14px}
+#login{max-width:420px;margin:10vh auto;background:#fff;border-radius:20px;padding:30px;box-shadow:0 8px 28px #064e2b22}
+#login label,.field label{font-weight:700;display:block;margin-bottom:6px}
+input,textarea,select{width:100%;padding:12px;border:2px solid #cfe5d8;border-radius:12px;font:inherit;background:#fff}
+#app{display:none;max-width:1100px;margin:0 auto;padding:20px}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:20px;align-items:start}
+.tabs{display:flex;flex-direction:column;gap:8px;position:sticky;top:20px}
+.tabs button{text-align:left;padding:13px 16px;border-radius:12px;border:0;background:#fff;font-weight:700;cursor:pointer;font-size:15px}
+.tabs button.on{background:#064e2b;color:#ffd84d}
+.panel{background:#fff;border-radius:20px;padding:24px;box-shadow:0 8px 28px #064e2b14}
+.panel h2{margin-top:0}.field{margin-bottom:16px}.hint{color:#5b7a6e;font-size:14px}
+.item{border:2px solid #e2efe7;border-radius:16px;padding:18px;margin-bottom:16px}
+.item-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.item-head strong{font-size:17px}.preview{max-width:100%;height:160px;object-fit:cover;border-radius:12px;margin-top:8px;background:#cfe5d8}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0;align-items:center}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#064e2b;color:#fff;padding:14px 24px;border-radius:999px;font-weight:700;display:none;z-index:99;max-width:92vw;text-align:center}
+#toast.err{background:#b3261e}.dirty{color:#b3261e;font-weight:800}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.tabs{flex-direction:row;flex-wrap:wrap;position:static}.tabs button{flex:1 1 30%}}
+</style></head><body>
+<header><span class="logo">R</span><h1>Admin Settings</h1><a href="index.html">← View site</a></header>
+
+<section id="login"><h2>Admin Login</h2>
+<p class="hint">Enter the admin password to edit your website content.</p>
+<form id="loginForm"><label for="pw">Password</label>
+<input id="pw" type="password" autocomplete="current-password" required>
+<p><button class="btn" type="submit" style="width:100%">Log In</button></p>
+<p class="hint" id="loginError" style="color:#b3261e"></p></form></section>
+
+<main id="app"><div class="layout">
+<nav class="tabs" id="tabs"></nav>
+<section class="panel"><h2 id="panelTitle"></h2><div id="panelBody"></div>
+<div class="toolbar">
+<button class="btn" id="saveBtn">Save &amp; Publish</button>
+<button class="btn ghost" id="exportBtn">Export JSON</button>
+<label class="btn ghost" style="cursor:pointer">Import JSON<input id="importFile" type="file" accept="application/json" hidden></label>
+<button class="btn ghost" id="resetBtn">Reset to Default</button>
+<button class="btn ghost" id="logoutBtn">Log Out</button>
+<span id="dirty" class="dirty"></span></div>
+<p class="hint">Save &amp; Publish updates the live website instantly. Export keeps a backup copy of all content.</p>
+</section></div></main>
+<div id="toast"></div>
+<script>
+var state=null, activeTab="general", password=sessionStorage.getItem("raqeebAdminPassword")||"";
+var TABS=[
+ {id:"general",label:"General & Contact",fields:[
+  ["site.name","Business / site name"],["site.tagline","Tagline (under logo)"],
+  ["site.phoneDisplay","Phone (display)"],["site.phoneIntl","Phone (international, e.g. +8801...)"],
+  ["site.whatsapp","WhatsApp number (digits only, e.g. 8801...)"],["site.email","Email"],["site.location","Location"]]},
+ {id:"home",label:"Home",fields:[
+  ["home.eyebrow","Hero eyebrow"],["home.headline","Hero headline"],["home.subheading","Hero subheading","textarea"],
+  ["home.workTitle","Work section title"],["home.workSub","Work section subtitle"],
+  ["home.servicesTitle","Services section title"],["home.servicesSub","Services section subtitle"],
+  ["home.processTitle","Process section title"],["home.ctaTitle","Call-to-action title"],["home.ctaText","Call-to-action text","textarea"]]},
+ {id:"about",label:"About",fields:[["about.title","Page title"],["about.sub","Page subtitle","textarea"]],
+  repeater:{path:"about.sections",label:"About section",blank:{icon:"⭐",title:"New section",text:""},
+   fields:[["icon","Icon (emoji)"],["title","Title"],["text","Text","textarea"]]}},
+ {id:"services",label:"Services",
+  repeater:{path:"services",label:"Service",blank:{icon:"⭐",title:"New service",text:""},
+   fields:[["icon","Icon (emoji)"],["title","Title"],["text","Text","textarea"]]}},
+ {id:"posts",label:"Work / Press Blogs",
+  repeater:{path:"posts",label:"Post",blank:{image:"",category:"",date:"",title:"New post",text:""},
+   fields:[["image","Image URL"],["category","Category"],["date","Date"],["title","Title"],["text","Text","textarea"]]}},
+ {id:"careers",label:"Careers",fields:[["careers.intro","Intro text","textarea"]],
+  repeater:{path:"careers.jobs",label:"Job",blank:{title:"New job",text:""},
+   fields:[["title","Job title"],["text","Description","textarea"]]}},
+ {id:"contact",label:"Contact Page",fields:[["contact.title","Page title"],["contact.sub","Page subtitle","textarea"]],
+  note:"Phone, WhatsApp, email and location are edited under General & Contact."}
+];
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function getPath(o,p){return p.split(".").reduce(function(a,k){return a==null?undefined:a[k]},o)}
+function setPath(o,p,v){var ks=p.split("."),last=ks.pop(),t=ks.reduce(function(a,k){if(a[k]==null)a[k]={};return a[k]},o);t[last]=v}
+function toast(msg,err){var t=$("toast");t.textContent=msg;t.className=err?"err":"";t.style.display="block";setTimeout(function(){t.style.display="none"},3500)}
+function markDirty(){$("dirty").textContent="● Unsaved changes"}
+function fieldHtml(path,label,type,value){
+  var input=type==="textarea"
+    ? '<textarea rows="4" data-path="'+path+'">'+esc(value)+"</textarea>"
+    : '<input data-path="'+path+'" value="'+esc(value)+'">';
+  var preview=(path.endsWith(".image")&&value)?'<img class="preview" src="'+esc(value)+'" alt="">':"";
+  return '<div class="field"><label>'+esc(label)+"</label>"+input+preview+"</div>";
+}
+function renderTabs(){
+  $("tabs").innerHTML=TABS.map(function(t){
+    return '<button data-tab="'+t.id+'" class="'+(t.id===activeTab?"on":"")+'">'+esc(t.label)+"</button>"}).join("");
+}
+function renderPanel(){
+  var tab=TABS.find(function(t){return t.id===activeTab});
+  $("panelTitle").textContent=tab.label;
+  var html="";
+  if(tab.note)html+='<p class="hint">'+esc(tab.note)+"</p>";
+  (tab.fields||[]).forEach(function(f){html+=fieldHtml(f[0],f[1],f[2],getPath(state,f[0]))});
+  if(tab.repeater){
+    var items=getPath(state,tab.repeater.path)||[];
+    items.forEach(function(item,i){
+      html+='<div class="item"><div class="item-head"><strong>'+esc(tab.repeater.label)+" "+(i+1)+
+        '</strong><button class="btn danger small" data-del="'+i+'">Delete</button></div>';
+      tab.repeater.fields.forEach(function(f){
+        html+=fieldHtml(tab.repeater.path+"."+i+"."+f[0],f[1],f[2],item[f[0]])});
+      html+="</div>";
+    });
+    html+='<button class="btn ghost" id="addItem">+ Add '+esc(tab.repeater.label)+"</button>";
+  }
+  $("panelBody").innerHTML=html;
+  var add=$("addItem");
+  if(add)add.onclick=function(){
+    var arr=getPath(state,tab.repeater.path);if(!Array.isArray(arr)){arr=[];setPath(state,tab.repeater.path,arr)}
+    arr.push(JSON.parse(JSON.stringify(tab.repeater.blank)));markDirty();renderPanel()};
+  $("panelBody").querySelectorAll("[data-del]").forEach(function(b){
+    b.onclick=function(){if(confirm("Delete this item?")){
+      getPath(state,tab.repeater.path).splice(Number(b.dataset.del),1);markDirty();renderPanel()}}});
+}
+$("panelBody").addEventListener("input",function(e){
+  var p=e.target.dataset&&e.target.dataset.path;if(!p)return;
+  setPath(state,p,e.target.value);markDirty();
+  if(p.endsWith(".image")){var img=e.target.parentElement.querySelector(".preview");
+    if(img)img.src=e.target.value;else if(e.target.value)renderPanel()}
+});
+$("tabs").addEventListener("click",function(e){
+  var id=e.target.dataset&&e.target.dataset.tab;if(!id)return;activeTab=id;renderTabs();renderPanel()});
+function loadContent(){
+  return fetch("/api/content",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .catch(function(){return fetch("/content.json",{cache:"no-store"}).then(function(r){return r.json()})});
+}
+function showApp(){
+  loadContent().then(function(c){state=c;$("login").style.display="none";$("app").style.display="block";
+    renderTabs();renderPanel()})
+  .catch(function(){toast("Could not load content.",true)});
+}
+function verify(pw){
+  return fetch("/api/content",{method:"POST",headers:{"x-admin-password":pw}})
+    .then(function(r){if(r.status===401)throw new Error("Wrong password.");
+      if(!r.ok)throw new Error("Server error ("+r.status+"). Is ADMIN_PASSWORD set in Vercel?");return true});
+}
+$("loginForm").addEventListener("submit",function(e){
+  e.preventDefault();var pw=$("pw").value;$("loginError").textContent="";
+  verify(pw).then(function(){password=pw;sessionStorage.setItem("raqeebAdminPassword",pw);showApp()})
+  .catch(function(err){$("loginError").textContent=err.message});
+});
+if(password)verify(password).then(showApp).catch(function(){sessionStorage.removeItem("raqeebAdminPassword");password=""});
+$("saveBtn").onclick=function(){
+  $("saveBtn").disabled=true;$("saveBtn").textContent="Publishing...";
+  fetch("/api/content",{method:"PUT",headers:{"Content-Type":"application/json","x-admin-password":password},
+    body:JSON.stringify(state)})
+  .then(function(r){return r.json().catch(function(){return{}}).then(function(j){
+    if(!r.ok)throw new Error(j.error||("Save failed ("+r.status+")"));return j})})
+  .then(function(){$("dirty").textContent="";toast("✅ Published! The live site is updated.")})
+  .catch(function(err){toast("❌ "+err.message,true)})
+  .finally(function(){$("saveBtn").disabled=false;$("saveBtn").textContent="Save & Publish"});
+};
+$("exportBtn").onclick=function(){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));
+  a.download="content.json";a.click();URL.revokeObjectURL(a.href)};
+$("importFile").addEventListener("change",function(e){
+  var f=e.target.files[0];if(!f)return;
+  f.text().then(function(t){var c=JSON.parse(t);
+    if(!c||typeof c!=="object"||!c.site||!c.home)throw new Error("Invalid content file.");
+    state=c;markDirty();renderPanel();toast("Imported. Press Save & Publish to go live.")})
+  .catch(function(err){toast("❌ "+err.message,true)});e.target.value=""});
+$("resetBtn").onclick=function(){
+  if(!confirm("Reset all fields to the default content? (Not published until you Save.)"))return;
+  fetch("/content.json",{cache:"no-store"}).then(function(r){return r.json()})
+  .then(function(c){state=c;markDirty();renderPanel();toast("Reset to default. Press Save & Publish to go live.")})
+  .catch(function(){toast("❌ Could not load default content.",true)})};
+$("logoutBtn").onclick=function(){sessionStorage.removeItem("raqeebAdminPassword");location.reload()};
+</script></body></html>
